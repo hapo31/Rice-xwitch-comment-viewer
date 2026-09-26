@@ -1,5 +1,13 @@
 # 調査メモ
 
+## 2026-09-26 devcontainer / WSL2 ハングの再調査
+
+- 2026-05-23 の軽量化（commit `444a909`）は Cargo 成果物の named volume への移動と rust-analyzer の負荷抑制だった。Docker 同期が原因と確定した記録ではない。現在も通常 profile と実コンテナに volume は残っている。
+- 調査開始時の追加 worktree 11件はすべて `/tmp` 配下で、内部に target はなかった。通常の Cargo metadata は共通 volume を返す一方、Codex sandbox 内ではその volume が読み取り専用。9月20日の Issue #65 では build lock 作成失敗直後に `/tmp/rice-issue-65-cargo-target` へ切り替えた実行記録を確認した。
+- 対象キャッシュは `/tmp` の41個147.55 GiB、専用 volume 30.42 GiB、古い workspace 内 target 10.61 GiB、合計188.58 GiB。`/tmp` は tmpfs ではなく overlay2。workspace は WSL ext4 の bind mount。キャッシュ容量だけでハング原因を確定することはできない。
+- 並列の Rust / frontend 検証と、24 CPU の環境で Cargo jobs・コンテナ CPU/メモリ制限がないことを確認。実コンテナは7月作成のままで現行 profile と差がある。再起動後はメモリ・ディスクに余裕があり OOM counter も0だったが、再起動前の障害を否定しない。VS Code の過去ログには ptyHost heartbeat 欠落が残る。
+- [詳細、証拠の時刻、未実施の対策と採取手順](./2026-09-26-devcontainer-hang-investigation.md) を記録。調査はビルドを起動せず、metadata・mount・容量・既存ログの確認に限定した。設定変更・キャッシュ削除・Rebuild は未実施。Rebuild 前には `/tmp` の作業成果の保全が必要。
+
 ## 2026-09-21 Issue #175: npm high advisory の互換更新
 
 - main ba44b3e の全依存監査で high 6件を確認した。Vite の Windows path 経由の deny bypass（GHSA-fx2h-pf6j-xcff）、nanoid の不正サイズ時 loop（GHSA-28wg-ghj8-5hjv / GHSA-2v37-7h3g-55p8）、PostCSS の source map path traversal（GHSA-r28c-9q8g-f849）、Browserslist の無制限 cache と custom stats 処理（GHSA-c83g-rgw3-j3cx / GHSA-73wf-gq98-2v4g）が対象。主に開発・ビルド依存であり、配布アプリでの到達を断定しない。

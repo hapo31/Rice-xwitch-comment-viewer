@@ -1,6 +1,6 @@
 # 実装 TODO
 
-最終調査日: 2026-09-21
+最終調査日: 2026-09-26
 
 
 この TODO は `docs/06-implementation-roadmap.md` の Phase に沿って、現在の実装状況と次に進める作業を追跡するためのものです。作業を始める前後に該当項目を更新してください。
@@ -8,6 +8,8 @@
 調査メモは [`docs/RESEARCH_NOTES.md`](./RESEARCH_NOTES.md) に分離し、日付が新しいものほど上に追記してください。
 
 ## 現在の進捗サマリ
+
+2026-09-26: devcontainer / WSL2 ハングを調査。過去の Cargo volume 対策は残るが、Codex の通常実行では volume が読み取り専用で、作業別 `/tmp` target へ迂回した実行記録を確認した。追加 worktree 内の target はなく、Docker による workspace 同期は裏付けられなかった。対象キャッシュ計188.58 GiB、並列検証、CPU・メモリ上限なし、実コンテナと現行設定の差を記録した。直接原因の確定には再起動前のログが必要。設定変更・キャッシュ削除・再現ビルドは未実施。詳細は [調査報告](./2026-09-26-devcontainer-hang-investigation.md)。
 
 2026-09-21: Issue #175 で Vite 8.0.16、PostCSS 8.5.18、nanoid 3.3.19、Browserslist 4.29.0 と関連する推移依存を更新した。npm audit の high 6件が解消し、high/critical は0件（low1件、moderate8件は残存）。frontend203件、typecheck/build、renderer security 検証が成功。
 
@@ -195,6 +197,9 @@ Phase 5 では Issue #73 として production CSP と明示的な Vite dev CSP�
 - [x] TypeScript の store reducer テストを追加する。
 
 ## Phase 5: 配信運用向け仕上げ
+
+- [x] devcontainer / WSL2 ハングについて、過去の軽量化対策、worktree の Cargo 出力先、キャッシュ容量、並列検証と障害ログを照合して調査結果を記録する。
+- [ ] devcontainer / WSL2 ハングの追加切り分け: 重い検証の同時実行・worker 数と Cargo volume の書き込み経路を整え、再起動前の kernel / Docker / メモリ・I/O 記録で原因と改善効果を検証する。
 
 - [x] Issue #48: Tauri bridge の `Option` を JSON field omission に統一し、Rust/TypeScript の camelCase・nullability 契約、Device Code 後の保存警告経路を共通 fixture と runtime validation で検証する。
 
