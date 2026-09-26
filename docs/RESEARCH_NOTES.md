@@ -1,5 +1,13 @@
 # 調査メモ
 
+## 2026-09-26 WSL ホスト側の追加調査
+
+- ユーザーは WSL 全体が応答しなくなり Windows は操作できると補足。既存 image の read-only / capability なし / CPU・メモリ制限付き一時コンテナで、ホスト側の永続 journal と指定した Windows 診断ファイルを確認した。Docker Desktop ではなく Ubuntu 内の Docker Engine 29.3.0、WSL の Windows binary version は2.7.3.0、カーネルは6.6.114.1だった。
+- **一次調査の容量評価を訂正**: WSL 内部の空き約480 GiBとは別に、Windows C の空きは4.12 GiB / 全体930.42 GiB。利用中 Ubuntu 22.04の `ext4.vhdx` は同ドライブ上で480.21 GiBを占めていた。ホスト残容量を確認せずにディスク容量の問題を弱めることはできない。
+- 9月23日の host journal は18:40:27 UTCで途切れ、検証実行の時間帯と近い。18:42:28 UTCに保存された `udevadm` の ELF core 10件はすべてSIGBUS / BUS_ADRERR。先頭2件は実行ファイルのマッピング内で障害アドレスと命令ポインタが一致していた。現在のホスト実行ファイルはinstalled packageの検査値と一致し、恒久的な切り詰め・内容破損は確認できなかった。
+- 保存された journal に OOM killやENOSPC/I/O errorはないが、当時の全ログが保存された保証はない。現在はhung-task detectorも無効。既知のWSL kernel停止報告を確認したものの、今回と同一原因を示すstackはない。
+- Windowsイベントログ本体はDrvFSで読取拒否され、ACLは変更していない。Cドライブ残容量とVHDX I/Oを最優先の候補とするが、障害時のWindowsイベント・容量確保後の再発確認が必要。設定変更、キャッシュ削除、負荷再現、WSL再起動は行わず、[報告と追加照会手順](./2026-09-26-devcontainer-hang-investigation.md)を更新した。
+
 ## 2026-09-26 devcontainer / WSL2 ハングの再調査
 
 - 2026-05-23 の軽量化（commit `444a909`）は Cargo 成果物の named volume への移動と rust-analyzer の負荷抑制だった。Docker 同期が原因と確定した記録ではない。現在も通常 profile と実コンテナに volume は残っている。

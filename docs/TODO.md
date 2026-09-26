@@ -9,6 +9,8 @@
 
 ## 現在の進捗サマリ
 
+2026-09-26 追加調査: WSL 内部の空き約480 GiBに対し、Windows C ドライブの空きは4.12 GiBのみで、Ubuntu 22.04のVHDXが同ドライブ上に480.21 GiBを占めていた。9月23日18:40台で途切れたホスト journal と、18:42:28の udevadm SIGBUS core 10件を確認。ホストのストレージ余裕とVHDX I/Oを最優先で切り分ける。Windowsイベントの本体はOSの読取制限で未取得、容量不足を直接原因と断定しない。削除・設定変更・負荷再現は未実施。詳細と照会コマンドは [調査報告](./2026-09-26-devcontainer-hang-investigation.md)。
+
 2026-09-26: devcontainer / WSL2 ハングを調査。過去の Cargo volume 対策は残るが、Codex の通常実行では volume が読み取り専用で、作業別 `/tmp` target へ迂回した実行記録を確認した。追加 worktree 内の target はなく、Docker による workspace 同期は裏付けられなかった。対象キャッシュ計188.58 GiB、並列検証、CPU・メモリ上限なし、実コンテナと現行設定の差を記録した。直接原因の確定には再起動前のログが必要。設定変更・キャッシュ削除・再現ビルドは未実施。詳細は [調査報告](./2026-09-26-devcontainer-hang-investigation.md)。
 
 2026-09-21: Issue #175 で Vite 8.0.16、PostCSS 8.5.18、nanoid 3.3.19、Browserslist 4.29.0 と関連する推移依存を更新した。npm audit の high 6件が解消し、high/critical は0件（low1件、moderate8件は残存）。frontend203件、typecheck/build、renderer security 検証が成功。
@@ -197,6 +199,9 @@ Phase 5 では Issue #73 として production CSP と明示的な Vite dev CSP�
 - [x] TypeScript の store reducer テストを追加する。
 
 ## Phase 5: 配信運用向け仕上げ
+
+- [x] WSL ハングの追加調査: ホストの永続 journal・WSL crash core・Windows 空き容量・WSL 設定・既知障害を照合して仮説を再評価する。Windows イベント本体の読取は OS に拒否されたため、別の未完了項目で追跡する。
+- [ ] WSL ハング: Windows C ドライブの空き4.12 GiBと、同ドライブ上の480.21 GiB VHDXへの影響を切り分ける。Windows の障害時イベントを確認し、空き容量確保後の再発有無を検証する。
 
 - [x] devcontainer / WSL2 ハングについて、過去の軽量化対策、worktree の Cargo 出力先、キャッシュ容量、並列検証と障害ログを照合して調査結果を記録する。
 - [ ] devcontainer / WSL2 ハングの追加切り分け: 重い検証の同時実行・worker 数と Cargo volume の書き込み経路を整え、再起動前の kernel / Docker / メモリ・I/O 記録で原因と改善効果を検証する。
