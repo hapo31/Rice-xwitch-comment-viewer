@@ -4,16 +4,44 @@
     {
       "scope": "cargo",
       "id": "RUSTSEC-2024-0370",
-      "rationale": "proc-macro-error 1.0.4 is pulled only by Tauri's Linux GTK3 proc-macro bindings. The advisory has no patched release; replacing it requires Tauri/Wry to remove that upstream GTK3 graph.",
+      "rationale": "proc-macro-error 1.0.4 is a build-time dependency of the Linux GTK3 bindings; there is no patched release. The Windows MSVC normal, build and dev graphs exclude it.",
       "owner": "hapo31",
-      "expiresOn": "2026-10-21"
+      "expiresOn": "2026-12-28"
     },
     {
       "scope": "cargo",
       "id": "RUSTSEC-2024-0429",
-      "rationale": "glib 0.18.5 enters through Tauri/Wry's Linux GTK3 graph; GTK and webkit2gtk constrain glib to 0.18, excluding the fixed >=0.20 line. No VariantStrIter call was found in Rice or the inspected immediate upstream sources, but Linux transitive reachability is not proven absent; undefined behavior remains a risk until upstream migrates.",
+      "rationale": "glib 0.18.5 remains in the Linux GTK3/WebKitGTK 2 graph required by Tauri and Wry. Fixed glib >=0.20 is outside those constraints. Potential transitive Linux exposure remains and the Windows MSVC normal, build and dev graphs exclude glib.",
       "owner": "hapo31",
-      "expiresOn": "2026-10-21"
+      "expiresOn": "2026-12-28"
+    },
+    {
+      "scope": "cargo",
+      "id": "RUSTSEC-2026-0543",
+      "rationale": "The app and wire tests now use time. chrono 0.4.44 remains in Cargo.lock through serde_with's unused optional support. Linux and Windows MSVC normal, build and dev graphs with all app features exclude chrono.",
+      "owner": "hapo31",
+      "expiresOn": "2026-12-28"
+    },
+    {
+      "scope": "cargo",
+      "id": "RUSTSEC-2026-0370",
+      "rationale": "zvariant 5.15.0 is reached through Linux-only zbus 5 used by Tauri's opener and single-instance plugins. Their current releases require zbus 5, while the replacement is zbus 6. The Windows MSVC normal, build and dev graphs exclude it.",
+      "owner": "hapo31",
+      "expiresOn": "2026-12-28"
+    },
+    {
+      "scope": "cargo",
+      "id": "RUSTSEC-2026-0371",
+      "rationale": "zbus_names 4.3.4 is reached through Linux-only zbus 5 used by Tauri's opener and single-instance plugins. Their current releases require zbus 5, while the replacement is zbus 6. The Windows MSVC normal, build and dev graphs exclude it.",
+      "owner": "hapo31",
+      "expiresOn": "2026-12-28"
+    },
+    {
+      "scope": "cargo",
+      "id": "RUSTSEC-2026-0372",
+      "rationale": "zvariant_derive 5.15.0 supplies macros for Linux-only zbus 5 used by Tauri's opener and single-instance plugins. Their current releases require zbus 5, while the replacement is zbus 6. The Windows MSVC normal, build and dev graphs exclude it.",
+      "owner": "hapo31",
+      "expiresOn": "2026-12-28"
     }
   ]
 }
