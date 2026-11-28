@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { initialAppState } from "../../stores/appState";
 import { QueueView } from "./QueueView";
-import { initialAppState } from "../../stores/appStore";
 
 describe("QueueView", () => {
   it("offers separate pending-speech and history dismiss controls, including blocked items", () => {
@@ -39,7 +39,9 @@ describe("QueueView", () => {
     expect(markup).toContain('aria-label="キュー4行目、viewerの「同じ本文」を待機キューから削除"');
     expect(markup).toContain('aria-label="キュー3行目、viewerの「同じ本文」を履歴から削除"');
     expect(markup).toContain('aria-label="キュー2行目、viewerの「同じ本文」を履歴から削除"');
-    expect(markup).not.toContain('aria-label="キュー2行目、viewerの「同じ本文」を履歴から削除" disabled=""');
+    expect(markup).not.toContain(
+      'aria-label="キュー2行目、viewerの「同じ本文」を履歴から削除" disabled=""',
+    );
   });
 
   it("keeps the empty state inside the named table as one logical row", () => {

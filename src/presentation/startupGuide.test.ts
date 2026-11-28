@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { initialAppState, type AppState } from "../stores/appStore";
-import type { AppSettings } from "../types";
+import { type AppState, initialAppState } from "../stores/appState";
 import { utcTimestamp } from "../time";
+import type { AppSettings } from "../types";
 import { claimStartupGuideForSession, getStartupGuideMessages } from "./startupGuide";
 
 const receivedAt = utcTimestamp("2026-07-11T12:00:00.000Z");
 const settings: AppSettings = {
-  twitch: { channelLogin: "rice_channel", autoConnect: false, confirmBeforeStopChat: true, liveChatAnnouncements: true },
+  twitch: {
+    channelLogin: "rice_channel",
+    autoConnect: false,
+    confirmBeforeStopChat: true,
+    liveChatAnnouncements: true,
+  },
   speech: {
     adapter: "bouyomi",
     bouyomiHost: "127.0.0.1",
@@ -30,6 +35,22 @@ const settings: AppSettings = {
 };
 
 describe("startup guide messages", () => {
+  it.each(["paused", "error"] as const)(
+    "does not announce readiness on connected + %s",
+    (speechQueuePhase) => {
+      const state = {
+        ...initialAppState,
+        twitchAuthStatus: "authenticated" as const,
+        settings,
+        speechStatus: "idle" as const,
+        speechAdapterHealth: "connected" as const,
+        speechQueuePhase,
+      };
+      const messages = getStartupGuideMessages(state, receivedAt);
+      expect(messages.some((message) => message.id === "startup-ready")).toBe(false);
+      expect(messages.find((message) => message.id === "startup-bouyomi")?.text).toContain("Queue");
+    },
+  );
   it("is claimed only once during a session", () => {
     const values = new Map<string, string>();
     const storage = {
@@ -59,6 +80,7 @@ describe("startup guide messages", () => {
       ...initialAppState,
       twitchAuthStatus: "authenticated",
       speechStatus: "idle",
+      speechAdapterHealth: "connected",
       settings,
     };
 

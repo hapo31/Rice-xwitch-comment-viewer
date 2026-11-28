@@ -1,10 +1,14 @@
 import { createContext, useContext, useRef, type ReactNode } from "react";
 import { createChatStore, type ChatAction, type ChatState } from "./chatStore";
-import { createConnectionStore, type ConnectionAction, type ConnectionState } from "./connectionStore";
+import {
+  createConnectionStore,
+  type ConnectionAction,
+  type ConnectionState,
+} from "./connectionStore";
 import { createLogsStore, type LogsAction, type LogsState } from "./logsStore";
 import { createQueueStore, type QueueAction, type QueueState } from "./queueStore";
 import { createSettingsStore, type SettingsAction, type SettingsState } from "./settingsStore";
-import type { ExternalStore } from "./store";
+import type { ExternalStore, SelectionEquality } from "./store";
 import { useStoreSelector } from "./store";
 
 export interface DomainStores {
@@ -27,10 +31,20 @@ export function createDomainStores(): DomainStores {
 
 const DomainStoresContext = createContext<DomainStores | undefined>(undefined);
 
-export function DomainProvider({ children, stores }: { children: ReactNode; stores?: DomainStores }) {
-  const storesRef = useRef<DomainStores>();
+export function DomainProvider({
+  children,
+  stores,
+}: {
+  children: ReactNode;
+  stores?: DomainStores;
+}) {
+  const storesRef = useRef<DomainStores | undefined>(undefined);
   if (!storesRef.current) storesRef.current = stores ?? createDomainStores();
-  return <DomainStoresContext.Provider value={storesRef.current}>{children}</DomainStoresContext.Provider>;
+  return (
+    <DomainStoresContext.Provider value={storesRef.current}>
+      {children}
+    </DomainStoresContext.Provider>
+  );
 }
 
 export function useDomainStores(): DomainStores {
@@ -39,18 +53,33 @@ export function useDomainStores(): DomainStores {
   return stores;
 }
 
-export function useChatSelector<Selected>(selector: (state: ChatState) => Selected): Selected {
-  return useStoreSelector(useDomainStores().chat, selector);
+export function useChatSelector<Selected>(
+  selector: (state: ChatState) => Selected,
+  isEqual?: SelectionEquality<Selected>,
+): Selected {
+  return useStoreSelector(useDomainStores().chat, selector, isEqual);
 }
-export function useQueueSelector<Selected>(selector: (state: QueueState) => Selected): Selected {
-  return useStoreSelector(useDomainStores().queue, selector);
+export function useQueueSelector<Selected>(
+  selector: (state: QueueState) => Selected,
+  isEqual?: SelectionEquality<Selected>,
+): Selected {
+  return useStoreSelector(useDomainStores().queue, selector, isEqual);
 }
-export function useConnectionSelector<Selected>(selector: (state: ConnectionState) => Selected): Selected {
-  return useStoreSelector(useDomainStores().connection, selector);
+export function useConnectionSelector<Selected>(
+  selector: (state: ConnectionState) => Selected,
+  isEqual?: SelectionEquality<Selected>,
+): Selected {
+  return useStoreSelector(useDomainStores().connection, selector, isEqual);
 }
-export function useSettingsSelector<Selected>(selector: (state: SettingsState) => Selected): Selected {
-  return useStoreSelector(useDomainStores().settings, selector);
+export function useSettingsSelector<Selected>(
+  selector: (state: SettingsState) => Selected,
+  isEqual?: SelectionEquality<Selected>,
+): Selected {
+  return useStoreSelector(useDomainStores().settings, selector, isEqual);
 }
-export function useLogsSelector<Selected>(selector: (state: LogsState) => Selected): Selected {
-  return useStoreSelector(useDomainStores().logs, selector);
+export function useLogsSelector<Selected>(
+  selector: (state: LogsState) => Selected,
+  isEqual?: SelectionEquality<Selected>,
+): Selected {
+  return useStoreSelector(useDomainStores().logs, selector, isEqual);
 }

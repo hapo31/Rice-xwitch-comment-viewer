@@ -1,0 +1,27 @@
+name: Settings permissions
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-app-data:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use supported release Rust
+        run: |
+          $releaseRust = (Get-Content build/release-inputs.json -Raw | ConvertFrom-Json).rustVersion
+          rustup toolchain install $releaseRust --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup override set $releaseRust
+      - name: Verify application settings directory, replacement, backup and temporary ACLs
+        run: cargo test --locked --no-default-features --manifest-path src-tauri/Cargo.toml settings::tests::settings_in_app_data_inherit_only_current_user_and_system_acl -- --exact
+      - name: Verify process-lifetime writer ownership, normal exit and crash release
+        run: cargo test --locked --no-default-features --manifest-path src-tauri/Cargo.toml settings::writer::tests

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Keep this digest and .devcontainer/bootstrap-lock.json in the same review.
-FROM node:20.19.4-bookworm-slim@sha256:6db5e436948af8f0244488a1f658c2c8e55a3ae51ca2e1686ed042be8f25f70a AS codex-bootstrap
+FROM node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 AS codex-bootstrap
 
 COPY .devcontainer/bootstrap-lock.json /tmp/bootstrap-lock.json
 
@@ -19,7 +19,7 @@ RUN apt-get update \
   install_npm_tarball pnpm; \
   rm -rf /var/lib/apt/lists/* /tmp/codex.tgz /tmp/pnpm.tgz
 
-FROM rust:1.89.0-bookworm@sha256:948f9b08a66e7fe01b03a98ef1c7568292e07ec2e4fe90d88c07bb14563c84ff AS rust-bootstrap
+FROM rust:1.90.0-bookworm@sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f AS rust-bootstrap
 
 RUN rustup component add rustfmt clippy
 

@@ -1,34 +1,58 @@
 import type { SpeechStatus, TwitchStatusEvent } from "../types";
-
-export interface SystemTimelineEvent {
-  source: "twitch-auth" | "twitch-connection" | "speech";
-  transition: string;
-  message: string;
-}
+import type {
+  AuthTimelineStatus,
+  ChatTimelineStatus,
+  SystemTimelineEvent,
+} from "../models/systemTimeline";
 
 /** Suppresses repeated state until that source changes state. */
 export class SystemTimelineRouter {
   private previousTransitions = new Map<SystemTimelineEvent["source"], string>();
 
   shouldRecord(event: SystemTimelineEvent): boolean {
-    if (this.previousTransitions.get(event.source) === event.transition) return false;
-    this.previousTransitions.set(event.source, event.transition);
+    // Auth can provide new guidance without changing its connection status.
+    const key =
+      event.source === "twitch-auth" ? `${event.transition}:${event.message}` : event.transition;
+    if (this.previousTransitions.get(event.source) === key) return false;
+    this.previousTransitions.set(event.source, key);
     return true;
   }
 }
 
-export function timelineEventFromTwitchStatus(event: TwitchStatusEvent): SystemTimelineEvent | undefined {
+export function timelineEventFromTwitchStatus(
+  event: TwitchStatusEvent,
+): SystemTimelineEvent | undefined {
   const message = event.message?.trim();
   if (!message || /keepalive/i.test(message)) return undefined;
 
-  const source = event.domain === "auth" ? "twitch-auth" : "twitch-connection";
-  return { source, transition: source === "twitch-auth" ? `${event.status}:${message}` : event.status, message };
+  if (event.domain === "auth") {
+    return isAuthStatus(event.status)
+      ? { source: "twitch-auth", transition: event.status, message }
+      : undefined;
+  }
+  return isChatStatus(event.status)
+    ? { source: "twitch-connection", transition: event.status, message }
+    : undefined;
 }
 
-export function speechRecoveryTimelineEvent(message: string, status: SpeechStatus): SystemTimelineEvent {
+function isAuthStatus(status: TwitchStatusEvent["status"]): status is AuthTimelineStatus {
+  return status !== "reconnecting";
+}
+
+function isChatStatus(status: TwitchStatusEvent["status"]): status is ChatTimelineStatus {
+  return status !== "validating";
+}
+
+export function speechRecoveryTimelineEvent(
+  message: string,
+  status: SpeechStatus,
+): SystemTimelineEvent {
   return { source: "speech", transition: status, message };
 }
 
-export function autoConnectTimelineEvent(transition: "started" | "failed", message: string): SystemTimelineEvent {
+export function autoConnectTimelineEvent(
+  transition: "started" | "failed",
+  message: string,
+): SystemTimelineEvent {
   return { source: "twitch-connection", transition: `auto-${transition}`, message };
 }

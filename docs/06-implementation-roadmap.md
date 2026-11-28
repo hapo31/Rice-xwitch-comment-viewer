@@ -91,6 +91,8 @@
 
 ## テスト方針
 
+開発・release policy script が読む workflow YAML は `yaml`、Cargo/audit metadata は `smol-toml` で構造化してから検査する。共通境界で YAML の重複keyを拒否し、alias展開を50件に制限する。parser が構文を理解することをシェルコマンドの安全性保証として扱わず、権限・required job・公開順序などRice固有の条件は別のpolicy検査とfixtureで維持する。
+
 Rust:
 
 - 棒読みちゃんパケット生成のユニットテスト
@@ -99,6 +101,7 @@ Rust:
 - WebSocket再接続状態遷移のユニットテスト
 - ランチャー項目の拡張子、重複、順序、旧設定互換のユニットテスト
 - 設定JSONの原子的保存、disk full/replace failure、破損本体/backup復旧のユニットテスト
+- 設定writerの別OS process間排他、正常終了/異常終了後の解放、再読込後の別section更新保持。Windows CIではproduction builderによる2回目起動の正常終了、実main windowの最小化解除/foreground、設定bytes非変更も検証する。
 
 TypeScript:
 

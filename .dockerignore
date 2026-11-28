@@ -5,8 +5,11 @@
 
 # Dockerfile release inputs.
 !Dockerfile
+!LICENSE
 !package.json
 !pnpm-lock.yaml
+!build/
+!build/release-inputs.json
 !.devcontainer/bootstrap-lock.json
 !.devcontainer/devcontainer-lock.json
 !index.html
@@ -15,7 +18,15 @@
 !tsconfig.json
 !vite.config.ts
 !scripts/
+!scripts/config-parsers.mjs
 !scripts/verify-twitch-client-id.mjs
+!scripts/verify-release-build-inputs.mjs
+!scripts/record-build-materials.mjs
+!scripts/verify-project-license.mjs
+!scripts/verify-tauri-versions.mjs
+!scripts/nsis-toolchain-probe.nsi
+!bindings/
+!bindings/wire.ts
 !src/
 !src/**
 !src-tauri/

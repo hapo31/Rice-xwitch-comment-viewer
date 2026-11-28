@@ -1,3 +1,8 @@
+#[cfg(any(feature = "app", test))]
+use crate::speech::SpeechQueueSnapshot;
+pub use crate::speech::{
+    SpeechAdapterHealth, SpeechQueueItemStatus, SpeechQueuePhase, SpeechStatus,
+};
 #[cfg(feature = "app")]
 use crate::twitch::ChatMessage;
 use serde::Serialize;
@@ -19,6 +24,8 @@ const EMIT_ERROR_LIMIT: usize = 100;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct AppLogEvent {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
@@ -29,6 +36,7 @@ pub struct AppLogEvent {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub enum AppLogLevel {
     Info,
     Warning,
@@ -37,6 +45,8 @@ pub enum AppLogLevel {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct TwitchStatusEvent {
     pub revision: u64,
     pub domain: TwitchStatusDomain,
@@ -54,6 +64,8 @@ pub struct TwitchStatusEvent {
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct TwitchActiveConnection {
     pub generation: u64,
     pub broadcaster_user_id: String,
@@ -62,6 +74,7 @@ pub struct TwitchActiveConnection {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub enum TwitchStatus {
     Disconnected,
     Connecting,
@@ -77,6 +90,7 @@ pub enum TwitchStatus {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[derive(PartialEq, Eq)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub enum TwitchStatusDomain {
     Auth,
     Chat,
@@ -84,12 +98,15 @@ pub enum TwitchStatusDomain {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub enum TwitchAuthRequiredReason {
     MissingRequiredScope,
 }
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct SpeechStatusEvent {
     pub revision: u64,
     pub status: SpeechStatus,
@@ -99,26 +116,10 @@ pub struct SpeechStatusEvent {
     pub occurred_at_ms: u64,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub enum SpeechStatus {
-    Idle,
-    Speaking,
-    Paused,
-    Disconnected,
-    Error,
-}
-
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub enum SpeechAdapterHealth {
-    Connected,
-    Disconnected,
-    Error,
-}
-
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct SpeechQueueUpdatedEvent {
     pub revision: u64,
     pub queued_count: usize,
@@ -131,6 +132,8 @@ pub struct SpeechQueueUpdatedEvent {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct SpeechQueueItemEvent {
     pub id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -138,30 +141,14 @@ pub struct SpeechQueueItemEvent {
     pub user_display_name: String,
     pub text: String,
     pub status: SpeechQueueItemStatus,
-}
-
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub enum SpeechQueueItemStatus {
-    Queued,
-    Speaking,
-    Spoken,
-    Skipped,
-    Blocked,
-    Error,
-}
-
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub enum SpeechQueuePhase {
-    Idle,
-    Speaking,
-    Paused,
-    Error,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<crate::speech::outcome::SpeechQueueOutcome>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct AppEventEmitError {
     pub id: String,
     pub event: String,
@@ -171,6 +158,8 @@ pub struct AppEventEmitError {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct AppEventsSnapshot {
     pub revision: u64,
     pub logs: Vec<AppLogEvent>,
@@ -182,6 +171,8 @@ pub struct AppEventsSnapshot {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(optional_fields))]
 pub struct SpeechStateSnapshot {
     pub revision: u64,
     pub status: SpeechStatusEvent,
@@ -205,6 +196,16 @@ struct AppEventStateInner {
 }
 
 impl AppEventState {
+    #[cfg(all(test, feature = "app"))]
+    pub(crate) fn record_test_twitch_status(&self, payload: TwitchStatusEvent) {
+        self.record_twitch_status(payload);
+    }
+
+    #[cfg(all(test, feature = "app"))]
+    pub(crate) fn record_test_log(&self, payload: AppLogEvent) {
+        self.record_log(payload);
+    }
+
     fn next_revision(inner: &mut AppEventStateInner) -> u64 {
         inner.revision = inner.revision.wrapping_add(1).max(1);
         inner.revision
@@ -257,6 +258,22 @@ impl AppEventState {
         let Ok(mut inner) = self.inner.lock() else {
             return payload;
         };
+        payload.revision = Self::next_revision(&mut inner);
+        inner.speech_status = Some(payload.clone());
+        payload
+    }
+
+    // Activity changes do not prove that the adapter is reachable. Only an
+    // explicit health result may change the independently retained health.
+    fn record_speech_activity(&self, mut payload: SpeechStatusEvent) -> SpeechStatusEvent {
+        let Ok(mut inner) = self.inner.lock() else {
+            return payload;
+        };
+        payload.adapter_health = inner
+            .speech_status
+            .as_ref()
+            .map(|previous| previous.adapter_health.clone())
+            .unwrap_or(SpeechAdapterHealth::Unknown);
         payload.revision = Self::next_revision(&mut inner);
         inner.speech_status = Some(payload.clone());
         payload
@@ -426,12 +443,7 @@ pub fn emit_twitch_auth_required<R: Runtime>(
 }
 
 #[cfg(feature = "app")]
-pub fn emit_twitch_chat_message<R: Runtime>(
-    app: &AppHandle<R>,
-    mut message: ChatMessage,
-    connection_generation: u64,
-) {
-    message.connection_generation = Some(connection_generation);
+pub fn emit_twitch_chat_message<R: Runtime>(app: &AppHandle<R>, message: ChatMessage) {
     emit_payload(app, TWITCH_CHAT_MESSAGE_EVENT, message);
 }
 
@@ -441,12 +453,35 @@ pub fn emit_speech_status<R: Runtime>(
     status: SpeechStatus,
     message: Option<String>,
 ) {
-    let adapter_health = match status {
-        SpeechStatus::Disconnected => SpeechAdapterHealth::Disconnected,
-        SpeechStatus::Error => SpeechAdapterHealth::Error,
-        SpeechStatus::Idle | SpeechStatus::Speaking | SpeechStatus::Paused => {
-            SpeechAdapterHealth::Connected
+    let payload = SpeechStatusEvent {
+        revision: 0,
+        status,
+        adapter_health: SpeechAdapterHealth::Unknown,
+        message,
+        occurred_at_ms: current_timestamp_ms(),
+    };
+    if let Some(state) = app_event_state(app) {
+        let payload = state.record_speech_activity(payload);
+        emit_payload(app, SPEECH_STATUS_EVENT, payload);
+    } else {
+        emit_payload(app, SPEECH_STATUS_EVENT, payload);
+    }
+}
+
+#[cfg(feature = "app")]
+pub fn emit_speech_adapter_health<R: Runtime>(
+    app: &AppHandle<R>,
+    adapter_health: SpeechAdapterHealth,
+    message: Option<String>,
+) {
+    // `status` remains a legacy activity/error projection. Consumers must use
+    // adapterHealth plus the independently revisioned queue snapshot.
+    let status = match adapter_health {
+        SpeechAdapterHealth::Connected => SpeechStatus::Idle,
+        SpeechAdapterHealth::Unknown | SpeechAdapterHealth::Disconnected => {
+            SpeechStatus::Disconnected
         }
+        SpeechAdapterHealth::Error => SpeechStatus::Error,
     };
     let payload = SpeechStatusEvent {
         revision: 0,
@@ -455,30 +490,40 @@ pub fn emit_speech_status<R: Runtime>(
         message,
         occurred_at_ms: current_timestamp_ms(),
     };
-    if let Some(state) = app_event_state(app) {
-        let payload = state.record_speech_status(payload);
-        emit_payload(app, SPEECH_STATUS_EVENT, payload);
+    let payload = if let Some(state) = app_event_state(app) {
+        state.record_speech_status(payload)
     } else {
-        emit_payload(app, SPEECH_STATUS_EVENT, payload);
+        payload
+    };
+    emit_payload(app, SPEECH_STATUS_EVENT, payload);
+}
+
+#[cfg(any(feature = "app", test))]
+pub(crate) fn speech_queue_updated_event(snapshot: SpeechQueueSnapshot) -> SpeechQueueUpdatedEvent {
+    let items = snapshot
+        .items
+        .into_iter()
+        .map(|item| SpeechQueueItemEvent {
+            id: item.id,
+            source_message_id: item.source_message_id,
+            user_display_name: item.user_display_name,
+            text: item.text,
+            status: item.status,
+            outcome: item.outcome,
+        })
+        .collect();
+    SpeechQueueUpdatedEvent {
+        revision: 0,
+        queued_count: snapshot.queued_count,
+        items,
+        phase: snapshot.phase,
+        warning: snapshot.warning,
+        occurred_at_ms: current_timestamp_ms(),
     }
 }
 
 #[cfg(feature = "app")]
-pub fn emit_speech_queue_updated<R: Runtime>(
-    app: &AppHandle<R>,
-    queued_count: usize,
-    items: Vec<SpeechQueueItemEvent>,
-    phase: SpeechQueuePhase,
-    warning: Option<String>,
-) {
-    let payload = SpeechQueueUpdatedEvent {
-        revision: 0,
-        queued_count,
-        items,
-        phase,
-        warning,
-        occurred_at_ms: current_timestamp_ms(),
-    };
+pub fn emit_speech_queue_updated<R: Runtime>(app: &AppHandle<R>, payload: SpeechQueueUpdatedEvent) {
     let payload = if let Some(state) = app_event_state(app) {
         state.record_speech_queue(payload)
     } else {
@@ -503,6 +548,50 @@ pub fn app_events_snapshot(state: tauri::State<'_, AppEventState>) -> AppEventsS
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn speech_queue_domain_snapshot_maps_to_the_existing_event_contract() {
+        use crate::speech::outcome::{
+            BlockedReason, OutcomeDetails, RecoveryAction, SpeechQueueOutcome,
+        };
+        use crate::speech::SpeechQueueItemSnapshot;
+
+        let payload = speech_queue_updated_event(SpeechQueueSnapshot {
+            queued_count: 2,
+            items: vec![SpeechQueueItemSnapshot {
+                id: "queue-1".into(),
+                source_message_id: Some("chat-1".into()),
+                user_display_name: "viewer".into(),
+                text: "hello".into(),
+                status: SpeechQueueItemStatus::Blocked,
+                outcome: Some(SpeechQueueOutcome::Blocked {
+                    reason_code: BlockedReason::BlockedWord,
+                    details: OutcomeDetails {
+                        message: BlockedReason::BlockedWord.message().into(),
+                        retryable: false,
+                        recovery_action: RecoveryAction::ReviewFilters,
+                        occurred_at_ms: 12,
+                    },
+                }),
+            }],
+            phase: SpeechQueuePhase::Paused,
+            warning: Some("blocked".into()),
+        });
+
+        assert_eq!(payload.revision, 0);
+        assert!(payload.occurred_at_ms > 0);
+        assert_eq!(payload.queued_count, 2);
+        assert_eq!(payload.phase, SpeechQueuePhase::Paused);
+        assert_eq!(payload.warning.as_deref(), Some("blocked"));
+        let serialized = serde_json::to_value(payload).unwrap();
+        assert_eq!(serialized["items"][0]["id"], "queue-1");
+        assert_eq!(serialized["items"][0]["sourceMessageId"], "chat-1");
+        assert_eq!(serialized["items"][0]["status"], "blocked");
+        assert_eq!(
+            serialized["items"][0]["outcome"]["reasonCode"],
+            "blockedWord"
+        );
+    }
 
     #[test]
     fn serializes_twitch_status_domain_as_camel_case() {
@@ -625,10 +714,44 @@ mod tests {
                 user_display_name: "viewer".into(),
                 text: "hello".into(),
                 status: SpeechQueueItemStatus::Queued,
+                outcome: None,
             }],
             phase: SpeechQueuePhase::Paused,
             warning: None,
             occurred_at_ms: 1,
+        }
+    }
+
+    #[test]
+    fn item_outcome_survives_latest_snapshot_and_unrelated_activity_without_warning() {
+        use crate::speech::outcome::{
+            BlockedReason, OutcomeDetails, RecoveryAction, SpeechQueueOutcome,
+        };
+        let state = AppEventState::default();
+        let outcome = SpeechQueueOutcome::Blocked {
+            reason_code: BlockedReason::BlockedWord,
+            details: OutcomeDetails {
+                message: BlockedReason::BlockedWord.message().into(),
+                retryable: false,
+                recovery_action: RecoveryAction::ReviewFilters,
+                occurred_at_ms: 123,
+            },
+        };
+        let mut event = queue();
+        event.items[0].status = SpeechQueueItemStatus::Blocked;
+        event.items[0].outcome = Some(outcome.clone());
+        event.queued_count = 0;
+        state.record_speech_queue(event);
+        for _ in 0..3 {
+            state.record_speech_activity(status(SpeechStatus::Idle));
+            let snapshot = state.speech_state_snapshot().unwrap();
+            assert_eq!(snapshot.queue.items[0].outcome.as_ref(), Some(&outcome));
+            assert!(snapshot.queue.warning.is_none());
+            assert_eq!(
+                serde_json::to_value(&snapshot).unwrap()["queue"]["items"][0]["outcome"]
+                    ["reasonCode"],
+                "blockedWord"
+            );
         }
     }
 
@@ -657,6 +780,7 @@ mod tests {
                 user_display_name: "viewer".into(),
                 text: "hello".into(),
                 status: SpeechQueueItemStatus::Queued,
+                outcome: None,
             }],
             warning: None,
             ..queue()
@@ -747,6 +871,69 @@ mod tests {
         assert_eq!(current.queue.revision, new.revision);
         assert!(current.queue.items.is_empty());
         assert_eq!(current.status.revision, old.status.revision);
+    }
+
+    #[test]
+    fn health_activity_and_queue_replay_the_shared_independence_contract() {
+        let cases: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../src/tauri/fixtures/speech-independent-states.json"
+        ))
+        .unwrap();
+        for case in cases.as_array().unwrap() {
+            let state = AppEventState::default();
+            state.record_speech_status(SpeechStatusEvent {
+                adapter_health: SpeechAdapterHealth::Unknown,
+                ..status(SpeechStatus::Idle)
+            });
+            state.record_speech_queue(SpeechQueueUpdatedEvent {
+                items: vec![],
+                queued_count: 0,
+                phase: SpeechQueuePhase::Idle,
+                ..queue()
+            });
+            for step in case["steps"].as_array().unwrap() {
+                if let Some(health) = step.get("health") {
+                    let health = match health.as_str().unwrap() {
+                        "connected" => SpeechAdapterHealth::Connected,
+                        "disconnected" => SpeechAdapterHealth::Disconnected,
+                        "error" => SpeechAdapterHealth::Error,
+                        _ => SpeechAdapterHealth::Unknown,
+                    };
+                    state.record_speech_status(SpeechStatusEvent {
+                        adapter_health: health,
+                        ..status(SpeechStatus::Idle)
+                    });
+                } else {
+                    let phase = match step["phase"].as_str().unwrap() {
+                        "paused" => SpeechQueuePhase::Paused,
+                        "speaking" => SpeechQueuePhase::Speaking,
+                        "error" => SpeechQueuePhase::Error,
+                        _ => SpeechQueuePhase::Idle,
+                    };
+                    state.record_speech_queue(SpeechQueueUpdatedEvent {
+                        items: vec![],
+                        queued_count: 0,
+                        phase,
+                        ..queue()
+                    });
+                    // Queue activity arriving after a health result cannot
+                    // replace that result with a fabricated Connected value.
+                    state.record_speech_activity(status(SpeechStatus::Paused));
+                }
+            }
+            let snapshot = serde_json::to_value(state.speech_state_snapshot().unwrap()).unwrap();
+            assert_eq!(
+                snapshot["status"]["adapterHealth"], case["expected"]["adapterHealth"],
+                "{}",
+                case["name"]
+            );
+            assert_eq!(
+                snapshot["queue"]["phase"], case["expected"]["phase"],
+                "{}",
+                case["name"]
+            );
+            assert!(snapshot["queue"]["items"].as_array().unwrap().is_empty());
+        }
     }
     #[test]
     fn emit_errors_are_bounded_and_have_replay_ids() {
