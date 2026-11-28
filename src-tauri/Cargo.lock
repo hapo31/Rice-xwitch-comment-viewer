@@ -3169,7 +3169,7 @@ dependencies = [
 
 [[package]]
 name = "rice"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
