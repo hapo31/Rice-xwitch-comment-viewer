@@ -246,7 +246,9 @@ pub(super) fn backup_path(path: &Path) -> PathBuf {
 
 fn quarantine_file(path: &Path) -> anyhow::Result<PathBuf> {
     protect_existing_file(path)?;
-    let timestamp = chrono::Utc::now().format("%Y%m%d%H%M%S%3f");
+    let timestamp = time::OffsetDateTime::now_utc().format(time::macros::format_description!(
+        "[year][month][day][hour][minute][second][subsecond digits:3]"
+    ))?;
     let file_name = path
         .file_name()
         .and_then(|name| name.to_str())

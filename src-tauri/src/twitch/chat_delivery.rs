@@ -25,8 +25,8 @@ pub(super) fn dispatch_chat_message(
 mod tests {
     use super::dispatch_chat_message;
     use crate::twitch::model::{ChatMessage, Platform};
-    use chrono::Utc;
     use std::cell::RefCell;
+    use time::OffsetDateTime;
 
     fn message(generation: Option<u64>) -> ChatMessage {
         ChatMessage {
@@ -40,7 +40,7 @@ mod tests {
             text: "hello".into(),
             fragments: Vec::new(),
             badges: Vec::new(),
-            received_at: Utc::now(),
+            received_at: OffsetDateTime::now_utc(),
             connection_generation: generation,
         }
     }

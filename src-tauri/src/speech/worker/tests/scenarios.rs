@@ -25,9 +25,7 @@ fn message(id: &str, user: &str) -> ChatMessage {
         text: "test".to_string(),
         fragments: vec![],
         badges: vec![],
-        received_at: chrono::DateTime::parse_from_rfc3339("2026-10-05T00:00:00Z")
-            .unwrap()
-            .with_timezone(&chrono::Utc),
+        received_at: time::macros::datetime!(2026-10-05 0:00 UTC),
         connection_generation: Some(1),
     }
 }

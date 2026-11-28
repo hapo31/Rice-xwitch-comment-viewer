@@ -29,7 +29,7 @@ thiserror = "2.0"
 tempfile = "=3.27.0"
 tokio = { version = "1.41", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
 keyring = { version = "3.6", default-features = false }
-chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3.47", features = ["macros", "serde-well-known"] }
 futures-util = "0.3"
 tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
 
@@ -55,4 +55,4 @@ custom-protocol = ["tauri?/custom-protocol"]
 
 [dev-dependencies]
 tokio = { version = "1.41", features = ["test-util"] }
-ts-rs = { version = "12.0.1", features = ["chrono-impl"] }
+ts-rs = "12.0.1"

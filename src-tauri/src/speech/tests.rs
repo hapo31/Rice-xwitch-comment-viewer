@@ -2,6 +2,7 @@ use super::*;
 #[cfg(feature = "app")]
 use crate::app_events::SpeechQueuePhase;
 use crate::twitch::Platform;
+use time::macros::datetime;
 
 #[test]
 fn speech_request_rejects_each_unsupported_override_instead_of_ignoring_it() {
@@ -367,9 +368,7 @@ fn chat(text: &str) -> ChatMessage {
         text: text.to_string(),
         fragments: Vec::new(),
         badges: Vec::new(),
-        received_at: DateTime::parse_from_rfc3339("2026-05-23T00:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc),
+        received_at: datetime!(2026-05-23 0:00 UTC),
         connection_generation: None,
     }
 }

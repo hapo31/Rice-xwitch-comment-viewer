@@ -513,10 +513,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c673075a2e0e5f4a1dde27ce9dee1ea4558c7ffe648f576438a20ca1d2acc4b0"
 dependencies = [
  "iana-time-zone",
- "js-sys",
  "num-traits",
  "serde",
- "wasm-bindgen",
  "windows-link",
 ]
 
@@ -3171,7 +3169,6 @@ version = "0.2.3"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
- "chrono",
  "futures-util",
  "keyring",
  "libc",
@@ -3187,6 +3184,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tempfile",
  "thiserror 2.0.18",
+ "time",
  "tokio",
  "tokio-tungstenite",
  "ts-rs",
@@ -4613,7 +4611,6 @@ version = "12.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "756050066659291d47a554a9f558125db17428b073c5ffce1daf5dcb0f7231d8"
 dependencies = [
- "chrono",
  "thiserror 2.0.18",
  "ts-rs-macros",
 ]

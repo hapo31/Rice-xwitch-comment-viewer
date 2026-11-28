@@ -1,6 +1,6 @@
 //! Stable public chat/event DTOs; no transport or persistence dependencies.
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -17,7 +17,9 @@ pub struct ChatMessage {
     pub text: String,
     pub fragments: Vec<MessageFragment>,
     pub badges: Vec<ChatBadge>,
-    pub received_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    #[cfg_attr(test, ts(as = "String"))]
+    pub received_at: OffsetDateTime,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connection_generation: Option<u64>,
 }

@@ -87,7 +87,7 @@ pub enum SpeechQueueOutcome {
 }
 
 pub(super) fn now_ms() -> u64 {
-    chrono::Utc::now().timestamp_millis().max(0) as u64
+    (time::OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000).max(0) as u64
 }
 
 impl SpeechQueueOutcome {

@@ -1,8 +1,8 @@
 //! EventSub wire decoding and chat normalization with an explicit receive clock.
 use super::model::{ChatBadge, ChatMessage, MessageFragment, Platform};
 use super::CHANNEL_CHAT_MESSAGE_TYPE;
-use chrono::{DateTime, Timelike, Utc};
 use serde::Deserialize;
+use time::{format_description::well_known::Rfc3339, OffsetDateTime, UtcOffset};
 
 #[derive(Debug, Deserialize)]
 pub(super) struct EventSubEnvelope {
@@ -68,7 +68,7 @@ pub(super) struct NormalizedChatMessage {
 
 pub(super) fn normalize_chat_message(
     envelope: EventSubEnvelope,
-    fallback_received_at: DateTime<Utc>,
+    fallback_received_at: OffsetDateTime,
     connection_generation: u64,
 ) -> anyhow::Result<Option<NormalizedChatMessage>> {
     if envelope.metadata.subscription_type.as_deref() != Some(CHANNEL_CHAT_MESSAGE_TYPE) {
@@ -119,16 +119,17 @@ pub(super) fn normalize_chat_message(
     }))
 }
 
-fn parse_chat_timestamp(timestamp: &str) -> Option<DateTime<Utc>> {
-    let timestamp = DateTime::parse_from_rfc3339(timestamp).ok()?;
-
-    // JavaScript Date/Intl cannot represent RFC 3339 leap seconds. Reject them
-    // at the backend boundary so Rust and the renderer use the same fallback.
-    if timestamp.nanosecond() >= 1_000_000_000 {
+fn parse_chat_timestamp(timestamp: &str) -> Option<OffsetDateTime> {
+    // time clamps leap seconds to the preceding nanosecond. Keep the
+    // receive-time fallback for values JavaScript Date cannot represent.
+    if timestamp.as_bytes().get(17..19) == Some(b"60") {
         return None;
     }
 
-    Some(timestamp.with_timezone(&Utc))
+    let utc = OffsetDateTime::parse(timestamp, &Rfc3339)
+        .ok()?
+        .checked_to_offset(UtcOffset::UTC)?;
+    (utc.year() >= 0).then_some(utc)
 }
 
 #[cfg(test)]
@@ -145,9 +146,7 @@ mod tests {
         value["payload"]["event"]["message_id"] = "".into();
         value["metadata"]["message_timestamp"] = serde_json::Value::Null;
         let expected_id = value["metadata"]["message_id"].as_str().unwrap().to_owned();
-        let received_at = DateTime::parse_from_rfc3339("2026-08-15T12:34:56.789Z")
-            .unwrap()
-            .with_timezone(&Utc);
+        let received_at = OffsetDateTime::parse("2026-08-15T12:34:56.789Z", &Rfc3339).unwrap();
         let normalized =
             normalize_chat_message(serde_json::from_value(value).unwrap(), received_at, 0)
                 .unwrap()
@@ -159,7 +158,7 @@ mod tests {
 
     #[test]
     fn unrelated_or_empty_notifications_do_not_produce_chat_messages() {
-        let received_at = Utc::now();
+        let received_at = OffsetDateTime::now_utc();
         let mut unrelated = fixture();
         unrelated["metadata"]["subscription_type"] = "channel.follow".into();
         assert!(

@@ -20,7 +20,7 @@ fn message(id: &str, text: &str) -> ChatMessage {
         text: text.into(),
         fragments: vec![],
         badges: vec![],
-        received_at: chrono::Utc::now(),
+        received_at: time::OffsetDateTime::now_utc(),
         connection_generation: Some(1),
     }
 }

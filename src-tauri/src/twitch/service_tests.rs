@@ -17,11 +17,11 @@ use crate::app_events::{
     AppEventState, AppLogEvent, AppLogLevel, TwitchAuthRequiredReason, TwitchStatus,
     TwitchStatusDomain, TwitchStatusEvent,
 };
-use chrono::{DateTime, Utc};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use time::OffsetDateTime;
 use tokio::sync::Notify;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -388,7 +388,7 @@ impl EventSubRuntime for Runtime {
         self.chats.lock().unwrap().push(message);
         self.chat_received.notify_one();
     }
-    fn received_at(&self) -> DateTime<Utc> {
+    fn received_at(&self) -> OffsetDateTime {
         self.now().into()
     }
     fn monotonic_now(&self) -> Instant {

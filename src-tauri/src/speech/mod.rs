@@ -84,8 +84,6 @@ pub enum SpeechPlaybackCompletion {
 #[cfg(test)]
 use crate::twitch::{ChatMessage, MessageFragment};
 #[cfg(test)]
-use chrono::{DateTime, Utc};
-#[cfg(test)]
 use formatter::DEFAULT_MAX_COMMENT_LENGTH;
 #[cfg(test)]
 pub(crate) use queue::DEFAULT_HISTORY_LIMIT;
