@@ -2,6 +2,8 @@
 
 `build/release-inputs.json` が Windows release の Rust / Node.js image digest、compiler version、Debian snapshot、pnpm、cargo-xwin、target の正本です。Dockerfile の値との不一致は policy check が拒否します。release の事前テストも同じ manifest の Node.js / Rust version を使用します。
 
+Microsoft の v18 SDK マニフェストのパス表記に対応するため、cargo-xwin 0.24.2（xwin 0.10.0）を使用します。修正の背景は [xwin #179](https://github.com/Jake-Shadle/xwin/pull/179) を参照してください。
+
 Debian の署名・package hash 検証は維持します。過去 snapshot の `Valid-Until` だけを無効化し、通常 mirror へ fallback しません。取得障害は build failure として扱います。snapshot は実行日の最新版を選ばず、manifest を変更する通常のレビューで更新します。
 
 ローカル wrapper と CI は exact commit SHA とその commit 時刻を `RICE_GIT_COMMIT` / `SOURCE_DATE_EPOCH` として渡します。ZIP は UTC の commit 時刻と `zip -X` により付随 metadata を正規化します。`BUILD-MATERIALS.json` に source、image digest、snapshot、lockfile hash、インストール済みOS package version、tool version、Windows SDK/CRT cache の全file hash、EXE/ZIP hashを記録し、checksum 対象のRelease assetとして同梱します。
