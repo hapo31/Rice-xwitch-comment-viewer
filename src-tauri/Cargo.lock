@@ -3179,7 +3179,7 @@ dependencies = [
  "keyring-core",
  "libc",
  "open",
- "png 0.17.16",
+ "png 0.18.1",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
