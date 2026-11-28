@@ -113,6 +113,10 @@
 
 ## 現在の進捗サマリ
 
+- [x] Windows SDK の現行マニフェストに対応した cargo-xwin へ固定版を更新し、配布設定の整合を検証する。
+
+2026-11-28: Windows 配布候補 run 46117000088 は cargo-xwin 0.22.0 の SDK 選択で `Win11SDK_10.0.26100` の x86_64 headers を見つけられず停止した。Microsoft の v18 manifest のパス対応を含む xwin 0.10.0 が入った cargo-xwin 0.24.2 へ固定を更新し、release inputs・Dockerfile の整合テストと context 検査を通した。
+
 - [x] リリースバージョン検査を Cargo.lock の同期と揃え、バージョン更新時に依存クレートの変更を拒否する。
 
 - [x] v0.3.0 の公開前監査で検出した Vite / Zod の High advisory を互換更新で解消し、テストとビルドを確認する。
