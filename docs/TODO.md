@@ -122,6 +122,8 @@
 
 2026-11-28 日時移行: アプリ本体の Chrono を time 0.3.47 へ移行し、UTC の RFC 3339 とタイムスタンプ欠損・異常時の fallback を維持した。全機能 Linux Rust 343件と Tauri wire 生成契約が成功。Chrono は serde_with の未使用オプションとして lockfile に残るが、Windows 配布・Linux デフォルト feature の解決済み graph には入らない。
 
+2026-11-28 資格情報ストア移行: Linux は keyring 3 の同じ Secret Service を使う dbus-secret-service-keyring-store に移行し、lockfile の zbus 4 系を除いた。隔離した GNOME Keyring で旧ストアによる保存、新ストアによる読込・上書き・削除を確認した。全機能 Linux Rust 343件、最小機能 244件が成功。現時点では脆弱性0件、警告6件（GTK3 2件、Tauri プラグイン由来の zbus 5 系3件、未選択の Chrono 1件）。すべて Windows MSVC の通常・ビルド・開発依存に含まれない。全ターゲットの lockfile を対象とする監査は引き続き失敗するため、上流での解消または期限付き例外の判断まで公開を保留する。
+
 2026-10-06 TypeScript 7移行: TypeScript 7.0.2、Vite 8.3.2と関連依存を更新し、Bundler解決・vite/client・副作用import検査を明示した。main 65160429の追加機能・依存・安全性修正を保持して競合を解消し、生成wire型を含めるためrootDirをプロジェクトルートへ修正した。Node 22.22.0で型検査・frontend全536件・本番build・format/lint/securityが成功し、サブエージェントの依存・型設定レビューでも問題なし。開発コンテナのNode image/digestをCI/releaseに揃え、Docker配布buildの生成wire型欠落も修正した。最終headのCI・native/dev build・マージ結果と後片付けは[PR #226](https://github.com/hapo31/Rice-xwitch-comment-viewer/pull/226)で管理する。詳細はRESEARCH_NOTES.mdを参照。
 
 Issue #223: React公式selector helperで派生object/arrayのsnapshot契約と任意の比較関数を保証した。既存5 domainとProvider隔離を維持し、frontend全462件成功。最終CIはPR #268に記録する。

@@ -28,14 +28,17 @@ tauri-plugin-single-instance = { version = "=2.5.2", optional = true }
 thiserror = "2.0"
 tempfile = "=3.27.0"
 tokio = { version = "1.41", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
-keyring = { version = "3.6", default-features = false }
 time = { version = "0.3.47", features = ["macros", "serde-well-known"] }
 futures-util = "0.3"
 tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-keyring = { version = "3.6", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
+dbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rust"] }
+keyring-core = "1.0.0"
 open = "=5.4.4"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+keyring = { version = "3.6", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "3.6", default-features = false, features = ["apple-native"] }

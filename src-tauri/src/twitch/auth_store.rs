@@ -8,6 +8,8 @@ use super::{KEYRING_ACCOUNT, KEYRING_SERVICE};
 #[cfg(target_os = "linux")]
 use super::{LEGACY_AUTH_DIR, LEGACY_AUTH_FILE};
 #[cfg(target_os = "linux")]
+use keyring_core as keyring;
+#[cfg(target_os = "linux")]
 use std::{
     fs,
     os::unix::fs::{DirBuilderExt, PermissionsExt},
@@ -387,6 +389,17 @@ impl AuthSecretStore for KeyringAuthStore<'_> {
 }
 
 impl KeyringAuthStore<'_> {
+    #[cfg(target_os = "linux")]
+    pub(super) fn entry(&self) -> anyhow::Result<keyring::Entry> {
+        use keyring::api::CredentialStoreApi;
+
+        // Keep the same Secret Service lookup (service and username)
+        // so credentials saved by keyring 3 remain readable.
+        let store = dbus_secret_service_keyring_store::Store::new()?;
+        Ok(store.build(self.service, self.account, None)?)
+    }
+
+    #[cfg(not(target_os = "linux"))]
     pub(super) fn entry(&self) -> anyhow::Result<keyring::Entry> {
         Ok(keyring::Entry::new(self.service, self.account)?)
     }
