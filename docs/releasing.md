@@ -28,7 +28,7 @@ $release-rice を使って v1.2.3 をリリースしてください。
 
 スキルは作業ツリーと `main` の同期状態、default branch を確認する。最新 main から version bump branch を作り、3 manifest の version を更新して検証・commit・push し、PR をレビューして main に取り込む。単独管理なので別担当者の承認は要求しない。StatusBar は Cargo package version を動的表示するため、version literal の更新対象ではない。main の同期後、前回タグとの差分からリリースノートを作り、本文を annotation message にしたタグを発行する。
 
-version bump の commit 前には `scripts/verify-release-version.sh X.Y.Z --changed-from HEAD` を実行し、変更対象が `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` のみであることを確認する。タグ作成後は `scripts/verify-release-version.sh X.Y.Z --tag vX.Y.Z` で同じ 3 manifest と tag version を照合する。
+version bump の commit 前には `scripts/verify-release-version.sh X.Y.Z --changed-from HEAD` を実行し、変更対象が `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` と Cargo.lock の Rice 本体の version 1行だけであることを確認する。タグ作成後は `scripts/verify-release-version.sh X.Y.Z --tag vX.Y.Z` で同じ 3 manifest と Cargo.lock の version をタグと照合する。
 
 ```bash
 git tag -a v1.2.3 --cleanup=verbatim -F release-notes.md
