@@ -118,6 +118,8 @@
 
 2026-11-28: Vite 8.3.4（PR #290 の差分）と Zod 4.6.6 を検証した。npm の High/Critical は 0 件。frontend 536 件、production build、lint、format、renderer 権限検査が成功した。RustSec DB `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd` で Cargo.lock を例外適用前に監査し、脆弱性16件、保守停止8件、unsoundness 3件、yank 1件を検出した。既存の Linux GTK3 由来の例外2件は2026-10-21に期限切れ。Tauri 2.12.7 と Tauri Runtime Wry 2.12.5 も GTK 0.18 / WebKitGTK 2 系を要求するため、Tauri の互換更新だけでは解消しない。範囲は依存解決までとし、タグと公開は保留する。
 
+2026-11-28 Rust 互換更新: 修正版へ lockfile を更新し、脆弱性16件、unsoundness 2件、yank 1件を解消した。最新確認した RustSec DB で脆弱性は0件。全機能 Linux Rust テスト343件と production build が成功した。残る9件は Chrono 1件と Linux の GTK3 / D-Bus 系8件で、依存元を確認中。
+
 2026-10-06 TypeScript 7移行: TypeScript 7.0.2、Vite 8.3.2と関連依存を更新し、Bundler解決・vite/client・副作用import検査を明示した。main 65160429の追加機能・依存・安全性修正を保持して競合を解消し、生成wire型を含めるためrootDirをプロジェクトルートへ修正した。Node 22.22.0で型検査・frontend全536件・本番build・format/lint/securityが成功し、サブエージェントの依存・型設定レビューでも問題なし。開発コンテナのNode image/digestをCI/releaseに揃え、Docker配布buildの生成wire型欠落も修正した。最終headのCI・native/dev build・マージ結果と後片付けは[PR #226](https://github.com/hapo31/Rice-xwitch-comment-viewer/pull/226)で管理する。詳細はRESEARCH_NOTES.mdを参照。
 
 Issue #223: React公式selector helperで派生object/arrayのsnapshot契約と任意の比較関数を保証した。既存5 domainとProvider隔離を維持し、frontend全462件成功。最終CIはPR #268に記録する。
