@@ -155,6 +155,22 @@
 - cargo-audit 0.22.2をignore前のreportで実行し、Rust警告が7件からLinux GTK3のglib/proc-macro-errorの2件へ減ったことを確認した。残る2件は互換範囲のglib更新ができず、ownerと2026-10-21の期限付き例外だけを維持する。これらが解消したという意味ではない。Windowsの非選択も別途graphで確認する。
 - 共通監査ゲートは新規npm braces Highを理由に停止する。Rust例外の正常評価と、全依存のclean auditは区別する。npm例外を勝手に追加しない。
 
+## 2026-09-26 WSL ホスト側の追加調査
+
+- ユーザーは WSL 全体が応答しなくなり Windows は操作できると補足。既存 image の read-only / capability なし / CPU・メモリ制限付き一時コンテナで、ホスト側の永続 journal と指定した Windows 診断ファイルを確認した。Docker Desktop ではなく Ubuntu 内の Docker Engine 29.3.0、WSL の Windows binary version は2.7.3.0、カーネルは6.6.114.1だった。
+- **一次調査の容量評価を訂正**: WSL 内部の空き約480 GiBとは別に、Windows C の空きは4.12 GiB / 全体930.42 GiB。利用中 Ubuntu 22.04の `ext4.vhdx` は同ドライブ上で480.21 GiBを占めていた。ホスト残容量を確認せずにディスク容量の問題を弱めることはできない。
+- 9月23日の host journal は18:40:27 UTCで途切れ、検証実行の時間帯と近い。18:42:28 UTCに保存された `udevadm` の ELF core 10件はすべてSIGBUS / BUS_ADRERR。先頭2件は実行ファイルのマッピング内で障害アドレスと命令ポインタが一致していた。現在のホスト実行ファイルはinstalled packageの検査値と一致し、恒久的な切り詰め・内容破損は確認できなかった。
+- 保存された journal に OOM killやENOSPC/I/O errorはないが、当時の全ログが保存された保証はない。現在はhung-task detectorも無効。既知のWSL kernel停止報告を確認したものの、今回と同一原因を示すstackはない。
+- Windowsイベントログ本体はDrvFSで読取拒否され、ACLは変更していない。Cドライブ残容量とVHDX I/Oを最優先の候補とするが、障害時のWindowsイベント・容量確保後の再発確認が必要。設定変更、キャッシュ削除、負荷再現、WSL再起動は行わず、[報告と追加照会手順](./2026-09-26-devcontainer-hang-investigation.md)を更新した。
+
+## 2026-09-26 devcontainer / WSL2 ハングの再調査
+
+- 2026-05-23 の軽量化（commit `444a909`）は Cargo 成果物の named volume への移動と rust-analyzer の負荷抑制だった。Docker 同期が原因と確定した記録ではない。現在も通常 profile と実コンテナに volume は残っている。
+- 調査開始時の追加 worktree 11件はすべて `/tmp` 配下で、内部に target はなかった。通常の Cargo metadata は共通 volume を返す一方、Codex sandbox 内ではその volume が読み取り専用。9月20日の Issue #65 では build lock 作成失敗直後に `/tmp/rice-issue-65-cargo-target` へ切り替えた実行記録を確認した。
+- 対象キャッシュは `/tmp` の41個147.55 GiB、専用 volume 30.42 GiB、古い workspace 内 target 10.61 GiB、合計188.58 GiB。`/tmp` は tmpfs ではなく overlay2。workspace は WSL ext4 の bind mount。キャッシュ容量だけでハング原因を確定することはできない。
+- 並列の Rust / frontend 検証と、24 CPU の環境で Cargo jobs・コンテナ CPU/メモリ制限がないことを確認。実コンテナは7月作成のままで現行 profile と差がある。再起動後はメモリ・ディスクに余裕があり OOM counter も0だったが、再起動前の障害を否定しない。VS Code の過去ログには ptyHost heartbeat 欠落が残る。
+- [詳細、証拠の時刻、未実施の対策と採取手順](./2026-09-26-devcontainer-hang-investigation.md) を記録。調査はビルドを起動せず、metadata・mount・容量・既存ログの確認に限定した。設定変更・キャッシュ削除・Rebuild は未実施。Rebuild 前には `/tmp` の作業成果の保全が必要。
+
 ## 2026-09-23 Issue #173: 再開時の統合検証
 
 - 最新 main bb7f324 を既存 branch へ取り込み、並行した調査メモと TODO を保持した。cargo-audit 0.22.2 の online 監査は RustSec DB `1e640cd56d7604993e3a9ec392060666e3b95ccc` と registry 更新を含め成功した。7件の期限付き例外を適用した結果であり、上流指摘は残っている。

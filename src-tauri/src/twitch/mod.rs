@@ -79,8 +79,6 @@ use auth_service::*;
 use auth_state::*;
 #[cfg(all(test, feature = "app"))]
 use auth_store::*;
-#[cfg(all(test, feature = "app"))]
-use chrono::Utc;
 #[cfg(test)]
 use dedupe::MessageDedupe;
 #[cfg(test)]

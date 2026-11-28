@@ -113,6 +113,19 @@
 
 ## 現在の進捗サマリ
 
+- [x] リリースバージョン検査を Cargo.lock の同期と揃え、バージョン更新時に依存クレートの変更を拒否する。
+
+- [x] v0.3.0 の公開前監査で検出した Vite / Zod の High advisory を互換更新で解消し、テストとビルドを確認する。
+- [x] v0.3.0 の公開前に Rust 依存の未解決指摘と期限切れの例外を見直し、共通監査ゲートを通す。
+
+2026-11-28: Vite 8.3.4（PR #290 の差分）と Zod 4.6.6 を検証した。npm の High/Critical は 0 件。frontend 536 件、production build、lint、format、renderer 権限検査が成功した。RustSec DB `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd` で Cargo.lock を例外適用前に監査し、脆弱性16件、保守停止8件、unsoundness 3件、yank 1件を検出した。既存の Linux GTK3 由来の例外2件は2026-10-21に期限切れ。Tauri 2.12.7 と Tauri Runtime Wry 2.12.5 も GTK 0.18 / WebKitGTK 2 系を要求するため、Tauri の互換更新だけでは解消しない。範囲は依存解決までとし、タグと公開は保留する。
+
+2026-11-28 Rust 互換更新: 修正版へ lockfile を更新し、脆弱性16件、unsoundness 2件、yank 1件を解消した。最新確認した RustSec DB で脆弱性は0件。全機能 Linux Rust テスト343件と production build が成功した。残る9件は Chrono 1件と Linux の GTK3 / D-Bus 系8件で、依存元を確認中。
+
+2026-11-28 日時移行: アプリ本体の Chrono を time 0.3.47 へ移行し、UTC の RFC 3339 とタイムスタンプ欠損・異常時の fallback を維持した。全機能 Linux Rust 343件と Tauri wire 生成契約が成功。Chrono は serde_with の未使用オプションとして lockfile に残るが、Windows 配布・Linux デフォルト feature の解決済み graph には入らない。
+
+2026-11-28 資格情報ストア移行: Linux は keyring 3 の同じ Secret Service を使う dbus-secret-service-keyring-store に移行し、lockfile の zbus 4 系を除いた。隔離した GNOME Keyring で旧ストアによる保存、新ストアによる読込・上書き・削除を確認した。全機能 Linux Rust 343件、最小機能 244件が成功。現時点では脆弱性0件、警告6件（GTK3 2件、Tauri プラグイン由来の zbus 5 系3件、未選択の Chrono 1件）。すべて Windows MSVC の通常・ビルド・開発依存に含まれない。所有者が Windows リリース向けに6件の監査例外を2026-12-28まで承認した。全ターゲットを対象とする共通監査に適用し、Linux に残る依存は上流の更新を追う。
+
 2026-10-06 TypeScript 7移行: TypeScript 7.0.2、Vite 8.3.2と関連依存を更新し、Bundler解決・vite/client・副作用import検査を明示した。main 65160429の追加機能・依存・安全性修正を保持して競合を解消し、生成wire型を含めるためrootDirをプロジェクトルートへ修正した。Node 22.22.0で型検査・frontend全536件・本番build・format/lint/securityが成功し、サブエージェントの依存・型設定レビューでも問題なし。開発コンテナのNode image/digestをCI/releaseに揃え、Docker配布buildの生成wire型欠落も修正した。最終headのCI・native/dev build・マージ結果と後片付けは[PR #226](https://github.com/hapo31/Rice-xwitch-comment-viewer/pull/226)で管理する。詳細はRESEARCH_NOTES.mdを参照。
 
 Issue #223: React公式selector helperで派生object/arrayのsnapshot契約と任意の比較関数を保証した。既存5 domainとProvider隔離を維持し、frontend全462件成功。最終CIはPR #268に記録する。
@@ -228,6 +241,10 @@ Issue #198 はテストの明示的 any を実 DTO／関数型へ置換し、既
 - [x] Issue #93: release build の base image / Debian snapshot / toolchain を固定し、時刻と build material を記録・検証する。SDK/CRT feed と NSIS/PE metadata の非決定性は material inventory と文書で明示する。
 
 2026-10-05: Issue #93 で release の immutable input manifest、test/build の compiler policy、commit時刻のZIP正規化と build material inventory を追加した。完全な byte 再現性を保証せず、残る非決定要因を文書化した。
+
+2026-09-26 追加調査: WSL 内部の空き約480 GiBに対し、Windows C ドライブの空きは4.12 GiBのみで、Ubuntu 22.04のVHDXが同ドライブ上に480.21 GiBを占めていた。9月23日18:40台で途切れたホスト journal と、18:42:28の udevadm SIGBUS core 10件を確認。ホストのストレージ余裕とVHDX I/Oを最優先で切り分ける。Windowsイベントの本体はOSの読取制限で未取得、容量不足を直接原因と断定しない。削除・設定変更・負荷再現は未実施。詳細と照会コマンドは [調査報告](./2026-09-26-devcontainer-hang-investigation.md)。
+
+2026-09-26: devcontainer / WSL2 ハングを調査。過去の Cargo volume 対策は残るが、Codex の通常実行では volume が読み取り専用で、作業別 `/tmp` target へ迂回した実行記録を確認した。追加 worktree 内の target はなく、Docker による workspace 同期は裏付けられなかった。対象キャッシュ計188.58 GiB、並列検証、CPU・メモリ上限なし、実コンテナと現行設定の差を記録した。直接原因の確定には再起動前のログが必要。設定変更・キャッシュ削除・再現ビルドは未実施。詳細は [調査報告](./2026-09-26-devcontainer-hang-investigation.md)。
 
 2026-09-21: Issue #175 で Vite 8.0.16、PostCSS 8.5.18、nanoid 3.3.19、Browserslist 4.29.0 と関連する推移依存を更新した。npm audit の high 6件が解消し、high/critical は0件（low1件、moderate8件は残存）。frontend203件、typecheck/build、renderer security 検証が成功。
 
@@ -435,6 +452,12 @@ Phase 5 進捗サマリ追記（2026-10-06）: Issue #233 で Windows/macOS の 
 - [x] TypeScript の store reducer テストを追加する。
 
 ## Phase 5: 配信運用向け仕上げ
+
+- [x] WSL ハングの追加調査: ホストの永続 journal・WSL crash core・Windows 空き容量・WSL 設定・既知障害を照合して仮説を再評価する。Windows イベント本体の読取は OS に拒否されたため、別の未完了項目で追跡する。
+- [ ] WSL ハング: Windows C ドライブの空き4.12 GiBと、同ドライブ上の480.21 GiB VHDXへの影響を切り分ける。Windows の障害時イベントを確認し、空き容量確保後の再発有無を検証する。
+
+- [x] devcontainer / WSL2 ハングについて、過去の軽量化対策、worktree の Cargo 出力先、キャッシュ容量、並列検証と障害ログを照合して調査結果を記録する。
+- [ ] devcontainer / WSL2 ハングの追加切り分け: 重い検証の同時実行・worker 数と Cargo volume の書き込み経路を整え、再起動前の kernel / Docker / メモリ・I/O 記録で原因と改善効果を検証する。
 
 - [x] Issue #199: system timeline の source/transition を中立の判別可能 union へ移し、生成・購読・routing の共通型で型 assertion を除去する。起動・認証・speech 復旧の初回通知／重複抑制と不正 callback の型エラーを検証し、既存品質 gate で検証する。
   - 最新 main（#193 / #195 / #196 / #198 / #200 / #202 / #204 / #205 と追補 #245）との統合検証: frontend 369 tests、format/lint/typecheck/build、diff check が成功。

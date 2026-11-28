@@ -6,6 +6,7 @@ use futures_util::{Sink, Stream};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
+use time::OffsetDateTime;
 use tokio_tungstenite::tungstenite::Error;
 
 type Frame = Result<Message, Error>;
@@ -194,7 +195,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat("current-generation"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         7,
     )
     .await
@@ -217,7 +218,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat("current-generation"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         7,
     )
     .await
@@ -231,7 +232,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat("late-old-generation"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         7,
     )
     .await
@@ -241,7 +242,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat("new-generation"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         8,
     )
     .await
@@ -255,7 +256,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat_for_channel("other-channel", "other-broadcaster"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         9,
     )
     .await
@@ -268,7 +269,7 @@ async fn shared_delivery_boundary_sends_the_same_message_to_both_sinks_or_reject
         &mut socket,
         chat("after-stop"),
         &mut seen,
-        Utc::now(),
+        OffsetDateTime::now_utc(),
         8,
     )
     .await
@@ -317,9 +318,16 @@ async fn production_handover_preserves_ready_old_frames_and_dedupes_new_socket()
     assert_eq!(runtime.chats.lock().unwrap().len(), 2);
     for _ in 0..2 {
         let frame = next.next().await.unwrap().unwrap();
-        process_eventsub_frame(&runtime, &mut next, frame, &mut seen, Utc::now(), 7)
-            .await
-            .unwrap();
+        process_eventsub_frame(
+            &runtime,
+            &mut next,
+            frame,
+            &mut seen,
+            OffsetDateTime::now_utc(),
+            7,
+        )
+        .await
+        .unwrap();
     }
     let ids: Vec<_> = runtime
         .chats

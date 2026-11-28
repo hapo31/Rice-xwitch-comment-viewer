@@ -29,7 +29,7 @@ description: Rice の新しいバージョンを非同期にリリースする�
 1. 検証した最新 `main` から version bump 用 branch / worktree を作り、`package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` の 3 manifest を同じ `X.Y.Z` に更新する。`StatusBar.tsx` は `app_build_info` の Cargo version を動的表示するため、source の version literal を更新しない。
 2. `cargo check --manifest-path src-tauri/Cargo.toml` で `Cargo.lock` を同期する。
 3. `pnpm test`、`pnpm build`、`cargo test --manifest-path src-tauri/Cargo.toml` を実行する。可能なら `scripts/build-windows-docker.sh` も実行する。省略した検証と理由を報告する。
-4. `scripts/verify-release-version.sh "X.Y.Z" --changed-from HEAD` を実行し、version bump の変更対象が 3 manifest だけであることを確認する。差分と作業ツリーも確認する。
+4. `scripts/verify-release-version.sh "X.Y.Z" --changed-from HEAD` を実行し、version bump の変更対象が 3 manifest と Cargo.lock の Rice 本体の version 1行だけであることを確認する。差分と作業ツリーも確認する。
 5. バージョン変更だけを `chore: bump version to X.Y.Z` として commit する。ユーザーの別変更を混ぜない。
 6. version bump branch を push して `main` 向け PR を提出し、レビューとテストを終えて取り込む。別担当者の承認は要求しない。取り込み後は clean な `main` を fast-forward で同期し、`main...origin/main` が `0 0` であることを確認する。
 

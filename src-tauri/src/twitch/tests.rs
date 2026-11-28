@@ -14,10 +14,10 @@ use super::{
     MessageFragment, OAuthErrorResponse, TwitchApiError, TwitchAuthFailure, TwitchAuthPollResult,
     TwitchAuthValidationResult, TwitchUserProfile, CHAT_READ_SCOPE, TWITCH_HTTP_TIMEOUT,
 };
-use chrono::{DateTime, Utc};
 #[cfg(feature = "app")]
 use std::cell::RefCell;
 use std::time::{Duration, Instant};
+use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
 #[cfg(feature = "app")]
 use std::sync::{Arc, Condvar, Mutex};
@@ -811,10 +811,8 @@ fn reads_standard_oauth_error_field_when_present() {
     assert_eq!(oauth_error_code(&response), Some("slow_down"));
 }
 
-fn utc_timestamp(value: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(value)
-        .unwrap()
-        .with_timezone(&Utc)
+fn utc_timestamp(value: &str) -> OffsetDateTime {
+    OffsetDateTime::parse(value, &Rfc3339).unwrap()
 }
 
 fn chat_fixture_with_timestamp(timestamp: Option<serde_json::Value>) -> EventSubEnvelope {
@@ -963,6 +961,10 @@ fn falls_back_to_websocket_receive_time_for_unsupported_timestamps() {
         (
             "leap second",
             Some(serde_json::json!("2016-12-31T23:59:60Z")),
+        ),
+        (
+            "offset crosses upper year limit",
+            Some(serde_json::json!("9999-12-31T23:59:59-01:00")),
         ),
     ];
 

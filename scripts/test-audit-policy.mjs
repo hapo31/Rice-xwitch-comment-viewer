@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { evaluateAudit, readExceptions, validateExceptions } from "./audit-policy.mjs";
 
 const policy = { schemaVersion: 1, npmBlockingSeverities: ["high", "critical"], cargoBlockVulnerabilities: true, cargoBlockWarnings: true };
@@ -42,7 +41,12 @@ test("TOML comments and single quotes preserve only the reviewed Cargo ignores",
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, ".cargo"), { recursive: true });
   mkdirSync(join(root, "security"), { recursive: true });
-  writeFileSync(join(root, "security/advisory-exceptions.json"), readFileSync(new URL("../security/advisory-exceptions.json", import.meta.url)));
+  const reviewed = ["RUSTSEC-2024-0370", "RUSTSEC-2024-0429"].map((id) => ({
+    ...exception,
+    id,
+    expiresOn: "2099-12-31",
+  }));
+  writeFileSync(join(root, "security/advisory-exceptions.json"), JSON.stringify({ schemaVersion: 1, exceptions: reviewed }));
   writeFileSync(join(root, ".cargo/audit.toml"), "# RUSTSEC-2026-9999 is not an ignored advisory\n[advisories]\nignore = ['RUSTSEC-2024-0370', 'RUSTSEC-2024-0429']\n");
   assert.equal(readExceptions(root).size, 2);
   writeFileSync(join(root, ".cargo/audit.toml"), "[advisories]\nignore = ['RUSTSEC-2024-0370', 'RUSTSEC-2024-0429', 'RUSTSEC-2026-9999']\n");

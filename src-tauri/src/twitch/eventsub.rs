@@ -17,11 +17,11 @@ use super::{
 #[cfg(feature = "app")]
 use crate::app_events::{AppLogLevel, TwitchStatus, TwitchStatusDomain};
 #[cfg(feature = "app")]
-use chrono::{DateTime, Utc};
-#[cfg(feature = "app")]
 use futures_util::{FutureExt, SinkExt, StreamExt};
 #[cfg(feature = "app")]
 use std::time::{Duration, Instant};
+#[cfg(feature = "app")]
+use time::OffsetDateTime;
 #[cfg(feature = "app")]
 use tokio::net::TcpStream;
 #[cfg(feature = "app")]
@@ -89,8 +89,8 @@ pub(super) trait EventSubRuntime: Sync {
     fn connected(&self, params: &EventSubConnectionParams, message: String);
     fn log(&self, level: AppLogLevel, message: impl Into<String>);
     fn chat(&self, message: ChatMessage);
-    fn received_at(&self) -> DateTime<Utc> {
-        Utc::now()
+    fn received_at(&self) -> OffsetDateTime {
+        OffsetDateTime::now_utc()
     }
     fn monotonic_now(&self) -> Instant {
         tokio::time::Instant::now().into_std()
@@ -425,7 +425,7 @@ pub(super) async fn process_eventsub_frame<R: EventSubRuntime>(
     socket: &mut R::Socket,
     next_message: Message,
     seen_message_ids: &mut MessageDedupe,
-    frame_received_at: DateTime<Utc>,
+    frame_received_at: OffsetDateTime,
     connection_generation: u64,
 ) -> anyhow::Result<EventSubFrameAction> {
     match next_message {
